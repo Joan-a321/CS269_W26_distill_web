@@ -1,12 +1,12 @@
-As of 2026-02-07 15:38 Los Angeles
+As of 2026-02-07 19:25 Los Angeles
 
-- France investigates ex-minister Jack Lang over Epstein links — BBC
-- Rising Progressive Star Shakes Up Race for Los Angeles Mayor — The New York Times
-- Ohio Man Is Charged With Threatening to Kill JD Vance — The New York Times
+- Japan votes in snap election as PM Takaichi takes a gamble — BBC
+- Nithya Raman Announces She Will Run for Los Angeles Mayor — The New York Times
+- Snow totals in Massachusetts for February 7, 2026 — cbsnews.com
 - What to Know About the Cold Snap in NYC This Weekend — The New York Times
-- Japan's ultraconservative PM Sanae Takaichi set for a big election victory — NBC News
-- The left smells blood after shocking Democratic primary result — Axios
-- US plans inaugural meeting of Trump’s ‘Board of Peace’ as questions remain over group’s mandate — cnn.com
-- Top ICE Lawyer in Minnesota Departs as Immigration Lawsuits Overwhelm Courts — The New York Times
-- Toddler hospitalized with respiratory failure was returned to ICE detention and denied prescribed medication, lawsuit says — NBC News
+- Indigenous-led demonstration serves ICE symbolic 'eviction notice' — MPR News
 - US gave Ukraine and Russia a June deadline to reach agreement to end war, Zelenskyy says — AP News
+- Pelosi to Endorse Jack Schlossberg, Again Backing a Kennedy for Congress — The New York Times
+- Renee Good's partner addresses Minneapolis immigration crackdown one month after killing — NBC News
+- ICE surveillance concerns shift Democrats’ demands for body cameras — Politico
+- Toddler hospitalized with respiratory failure was returned to ICE detention and denied prescribed medication, lawsuit says — NBC News
