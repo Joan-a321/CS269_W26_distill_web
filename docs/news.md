@@ -1,12 +1,12 @@
-As of 2026-02-07 19:25 Los Angeles
+As of 2026-02-07 21:27 Los Angeles
 
-- Japan votes in snap election as PM Takaichi takes a gamble — BBC
-- Nithya Raman Announces She Will Run for Los Angeles Mayor — The New York Times
+- Japan votes in snap election as PM Sanae Takaichi takes a gamble — BBC
 - Snow totals in Massachusetts for February 7, 2026 — cbsnews.com
+- Files Detail Epstein’s Dealings With Commerce Secretary Howard Lutnick — The New York Times
 - What to Know About the Cold Snap in NYC This Weekend — The New York Times
-- Indigenous-led demonstration serves ICE symbolic 'eviction notice' — MPR News
-- US gave Ukraine and Russia a June deadline to reach agreement to end war, Zelenskyy says — AP News
-- Pelosi to Endorse Jack Schlossberg, Again Backing a Kennedy for Congress — The New York Times
-- Renee Good's partner addresses Minneapolis immigration crackdown one month after killing — NBC News
-- ICE surveillance concerns shift Democrats’ demands for body cameras — Politico
+- Zelensky says Trump wants Russia-Ukraine peace deal by June, before midterms focus — Axios
+- Teachers, others shocked to get SFUSD ‘assignments’ for strike day — Mission Local
+- The curious case of Newsom’s singing French grasshoppers — Politico
 - Toddler hospitalized with respiratory failure was returned to ICE detention and denied prescribed medication, lawsuit says — NBC News
+- Appeals court affirms Trump policy of jailing immigrants without bond — AP News
+- Top ICE Lawyer in Minnesota Departs as Immigration Lawsuits Overwhelm Courts — The New York Times
