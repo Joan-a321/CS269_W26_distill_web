@@ -1,12 +1,12 @@
-As of 2026-02-09 12:52 Los Angeles
+As of 2026-02-09 13:49 Los Angeles
 
+- Israel Gives Itself More Control Over Occupied West Bank — The New York Times
 - Starmer’s UK Premiership Teeters on Brink as Key Aides Quit — Yahoo Finance
-- As Trump presidency enters second year, his voters share hopes – and concerns — Reuters
+- This whistle fights fascists — theverge.com
 - Japan’s Takaichi to pursue conservative agenda after election landslide — NPR
 - N.Y.C. Nurses Reach Deal to End Strike at Two Hospital Systems — The New York Times
-- Capitol agenda: Republicans prepare DHS punt — Politico
 - 5 glaring warning signs for Republicans in this year's midterm elections — NPR
+- Justice Department moves to dismiss Steve Bannon's criminal case — NBC News
+- Capitol agenda: Republicans prepare DHS punt — Politico
 - Wright to brief senators on Venezuela energy issues — Politico
-- New York GOP’s midterm problem: No money, no bench — and Trump — Politico
-- These Buddhist Monks Are Walking Across the U.S. for Peace — Rolling Stone
-- Maine shaken by ICE raids as backlash threatens Republican Senate control — The Guardian
+- Gateway Funding Doesn’t Have to Be Immediately Restored, Judge Says — The New York Times
