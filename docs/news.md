@@ -1,12 +1,12 @@
-As of 2026-02-09 05:27 Los Angeles
+As of 2026-02-09 07:01 Los Angeles
 
-- Hong Kong court jails media tycoon and British citizen Jimmy Lai for 20 years — BBC
-- Trump’s Oil Grab in Venezuela Shatters an American Taboo — The New York Times
-- Wes Moore suggests race may be why he was not invited to gov dinner with Trump — Politico
-- Mayor Lurie, Pelosi plead for 72-hour delay to S.F. teachers strike. Union says no. — Mission Local
-- GOP Rep. Lawler says image posted by Trump mocking Obamas was 'racist' — ABC News
-- Thailand’s Conservative Party Claims Surprise Election Victory — The New York Times
-- Nancy Guthrie disappearance: Ransom demand for Savannah Guthrie’s mom is reportedly $6M — foxnews.com
-- Fetterman: 'I absolutely would expect' another government shutdown — Politico
-- Iran again rules out giving up uranium enrichment, suggests US not taking talks seriously — The Times of Israel
-- Fulton County argues FBI seizure of 2020 ballots shows ‘callous disregard’ for constitutional rights — Politico
+- Trump leaves Republicans guessing on midterms plans as outlook darkens — The Washington Post
+- Chris Mason: Starmer's predicament is dire and now he faces future without top aides — BBC
+- Venezuela’s Machado says close ally kidnapped by ‘heavily armed’ men hours after prison release — The Guardian
+- A Raid in a Small Town Brings Trump’s Deportations to Deep-Red Idaho — The New York Times
+- Hong Kong’s Jimmy Lai sentenced to 20 years in prison after landmark national security trial — cnn.com
+- Capitol agenda: Republicans prepare DHS punt — Politico
+- Maine shaken by ICE raids as backlash threatens Republican Senate control — The Guardian
+- Inside the ‘Cigar SCIF:' How Tom Cole pulled off a House appropriations miracle — Politico
+- This whistle fights fascists — theverge.com
+- The latest on the search for Nancy Guthrie. And, takeaways from Super Bowl 60 — NPR
