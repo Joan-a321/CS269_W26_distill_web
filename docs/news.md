@@ -1,12 +1,12 @@
-As of 2026-02-08 15:38 Los Angeles
+As of 2026-02-08 18:53 Los Angeles
 
 - Fetterman: 'I absolutely would expect' another government shutdown — Politico
-- Andrew shared confidential information with Epstein as trade envoy, files suggest — BBC
-- Moderate Republican willing to break with party is set to lead ICE hearing — The Washington Post
-- Ukraine war must become 'untenable' for Russia, Zelenskyy says after latest strikes — ABC News
+- Iranian Nobel laureate handed further prison sentence, lawyer says — BBC
 - Wes Moore suggests race may be why he was not invited to gov dinner with Trump — Politico
-- Zelensky says Trump wants Russia-Ukraine peace deal by June, before midterms focus — Axios
-- Trump cut science funding. Small businesses are paying the price. — Politico
-- Iran again rules out giving up uranium enrichment, suggests US not taking talks seriously — The Times of Israel
+- Suspect killed after allegedly opening fire on 2 Massachusetts cops with a fully automatic handgun: Police — ABC News
 - Federal judge orders Fulton County Georgia election case documents unsealed by Tuesday — CNBC
-- Lindsey Vonn's Olympic medal hopes dashed after just 13 seconds — NBC News
+- Trump, California and the multi-front war over the next election — latimes.com
+- Democrat Chasity Verret Martinez wins Louisiana state House special seat in district Trump won — cbsnews.com
+- Teachers, others shocked to get SFUSD ‘assignments’ for strike day — Mission Local
+- Security cabinet okays ‘dramatic’ West Bank policy overhaul, deepening Israeli control — The Times of Israel
+- McSweeney quits as PM's chief of staff, saying he takes 'full responsibility' for advising Mandelson appointment — BBC
