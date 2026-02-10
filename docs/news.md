@@ -1,12 +1,12 @@
-As of 2026-02-10 03:02 Los Angeles
+As of 2026-02-10 05:43 Los Angeles
 
+- Jamie Raskin accuses DoJ of cover-up after viewing unredacted Epstein files — theguardian.com
 - Newly Unbound, Trump Weighs More Nuclear Arms and Underground Tests — The New York Times
-- Appeals Court Lets Trump Revoke Deportation Protections for 60,000 More Migrants — The New York Times
-- Trump Allies Near ‘Total Victory’ in Wiping Out U.S. Climate Regulation — The New York Times
-- Student injured, another arrested in shooting at Wootton High in Maryland — The Washington Post
-- House approves housing bill, setting stage for tough Senate negotiations — Politico
 - Trump to exclude Democratic governors from usually bipartisan meeting at the White House — ABC News
-- Trump’s immigration crackdown is straining federal courts. Judges are raising the alarm — AP News
-- Sheen beatification confirmed; date and place remain TBD — The Pillar
-- ‘Complete nonstarter’: Administration allies say judicial warrants a red line for White House in DHS funding talks as shutdown looms — Politico
-- SFUSD teachers strike, Day One: Where have all the children gone? — The San Francisco Standard
+- 'Despicable and reprehensible': China lashes out at UK expansion of visa scheme following Jimmy Lai conviction — CNBC
+- Gabbard’s 2020 Election Claims Put Her Back in Favor With Trump — The New York Times
+- How the Trump administration skirts — and defies — court rulings on ICE detentions — Politico
+- Members of Congress are fleeing the job at a historically high rate — NBC News
+- House approves housing bill, setting stage for tough Senate negotiations — Politico
+- Howard Lutnick, Trump's commerce secretary, faces calls to resign over Epstein ties — ABC News
+- After Greenland, it’s the micro-agressions — Politico
