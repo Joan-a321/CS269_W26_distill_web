@@ -1,12 +1,12 @@
-As of 2026-02-09 15:47 Los Angeles
+As of 2026-02-09 19:18 Los Angeles
 
-- Lindsey Vonn says torn ACL 'had nothing to do' with crash at Winter Olympics — NBC News
+- ‘Complete nonstarter’: Administration allies say judicial warrants a red line for White House in DHS funding talks as shutdown looms — Politico
+- Newly Unbound, Trump Weighs More Nuclear Arms and Underground Tests — The New York Times
 - Israel Gives Itself More Control Over Occupied West Bank — The New York Times
-- ‘Wonton and reckless': 4 charged in trainee's death at Mass. State Police Academy — NBC Boston
-- Swalwell picks up steam in California gov's race, adds Schiff endorsement — Politico
-- Twenty years is 'a death sentence', son of British media tycoon jailed by China says — BBC
+- Gateway Funding Doesn’t Have to Be Immediately Restored, Judge Says — The New York Times
+- Japan’s Takaichi to pursue conservative agenda after election landslide — NPR
+- Trump Administration to Cut $600 Million in Health Funding From Four States — The New York Times
+- House approves housing bill, setting stage for tough Senate negotiations — Politico
+- Air Canada suspends Cuba flights as island set to run out of jet fuel — Yahoo Finance
 - Trump to exclude Democratic governors from usually bipartisan meeting at the White House — ABC News
-- Justice Department seeks to wipe out Bannon conviction for defying Jan. 6 committee — Politico
-- New video footage released from day of the fatal Brown University shooting — AP News
-- Trump’s ‘Stop the Steal’ lawyer probing 2020 election fraud has access to sensitive US intel — Politico
-- Capitol agenda: Republicans prepare DHS punt — Politico
+- Student shot inside Maryland high school, suspect in custody: Police — ABC News
