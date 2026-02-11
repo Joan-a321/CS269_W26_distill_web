@@ -1,12 +1,12 @@
-As of 2026-02-11 13:40 Los Angeles
+As of 2026-02-11 14:38 Los Angeles
 
 - Exclusive | Pentagon Prepares Second Aircraft Carrier to Deploy to the Middle East — The Wall Street Journal
-- Johnson says he has urged Florida Republican to stay in Congress — Politico
-- Prosecutors Fail to Bring Charges Against Democrats Involved in Illegal Orders Video — The New York Times
-- Oak Lawn, Chicago Ridge freight train derailment impacting Metra SWS Line, near Central Avenue and 108th Street railroad crossing — ABC7 Chicago
-- Iran commemorates 1979 revolution as nation is squeezed by anger over crackdown and tensions with US — AP News
-- Epstein Files Include Grainy Videos From Inside His Florida Home — The New York Times
-- Murdaugh Takes Appeal of Murder Convictions to South Carolina’s Top Court — The New York Times
+- IRS improperly disclosed confidential immigrant tax data to DHS — The Washington Post
+- Mad Emperor Trump declares war on the air — The Hill
+- How Google played a key role in recovering the video from Nancy Guthrie’s cameras — CNN
 - From TSA lines to disaster relief, here’s how a DHS shutdown would hurt — Politico
-- Homeland Security Hires Labor Dept. Aide Whose Posts Raised Alarms — The New York Times
-- Annual governors' gathering with White House unraveling after Trump excludes Democrats — NPR
+- GOP Senate candidates pitch themselves as best to boost down-ballot Republicans — The Texas Tribune
+- Nancy Guthrie live updates as FBI searches roadways, investigators get over 4,000 calls to tip line in 24 hours — CBS News
+- Irish man held in ICE detention for five months faces ‘dire conditions’, wife says — The Guardian
+- Trump says he 'insisted' to Netanyahu that US talks with Iran continue as Israel wants them expanded — AP News
+- Murdaugh Takes Appeal of Murder Convictions to South Carolina’s Top Court — The New York Times
