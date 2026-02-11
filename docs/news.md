@@ -1,12 +1,12 @@
-As of 2026-02-11 09:12 Los Angeles
+As of 2026-02-11 11:14 Los Angeles
 
-- El Paso Airport Live Updates: Trump Officials Blame Mexican Drone Incursion for Shutdown — The New York Times
 - Pam Bondi faces questions from House lawmakers about her DOJ leadership — NPR
+- Officials Claim Drone Incursion Led to Shutdown of El Paso Airport — The New York Times
+- Who are the six men named in the unredacted Epstein files? — The Guardian
 - Top Border Official Praised Agent Who Shot Chicago Woman, Evidence Shows — The New York Times
-- Poll: Trump's ratings on immigration tumble as Americans lose confidence in his top issue — NBC News
-- Prosecutors Fail to Bring Charges Against Democrats Involved in Illegal Orders Video — The New York Times
-- From TSA lines to disaster relief, here’s how a DHS shutdown would hurt — Politico
+- Oak Lawn freight train derailment impacting Metra SWS services, roads near Central Avenue and 108th Street railroad crossing — ABC7 Chicago
+- Inside Epstein's efforts to influence elites, from U.K. to Russia and beyond — Axios
 - Homeland Security Hires Labor Dept. Aide Whose Posts Raised Alarms — The New York Times
-- Annual governors' gathering with White House unraveling after Trump excludes Democrats — NPR
-- The FBI seizure of Georgia 2020 election ballots relies on debunked claims — NPR
-- Tumbler Ridge school shooting: ‘the nation mourns with you’ says Mark Carney after Canada attack – latest updates — The Guardian
+- GOP Senators rail at FDA after closed-door briefing on abortion drug — Politico
+- From TSA lines to disaster relief, here’s how a DHS shutdown would hurt — Politico
+- MAGA blame game shows Trump in retreat — Salon.com
