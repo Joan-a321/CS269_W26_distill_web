@@ -1,0 +1,33 @@
+name: Update NPR Snapshot
+on:
+  schedule:
+    - cron: '0 * * * *' # Runs exactly at the start of every hour
+  workflow_dispatch:      # Allows you to click "Run workflow" manually for testing
+
+permissions:
+  contents: write         # Essential: Gives the bot permission to save files to your repo
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download and Patch NPR Pages
+        run: |
+          # Download Main Site and inject <base> tag
+          # We use -L to follow redirects and -s for silent mode
+          curl -L -s https://www.npr.org | sed 's|<head>|<head><base href="https://www.npr.org/">|' > npr_main.html
+          
+          # Download Text-only Site and inject <base> tag
+          curl -L -s https://text.npr.org | sed 's|<head>|<head><base href="https://text.npr.org/">|' > npr_text.html
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "NPR Snapshot Bot"
+          git config --global user.email "actions@github.com"
+          git add npr_main.html npr_text.html
+          # The "|| exit 0" prevents the workflow from failing if there are no changes
+          git commit -m "Update NPR snapshots: $(date -u)" || exit 0
+          git push
