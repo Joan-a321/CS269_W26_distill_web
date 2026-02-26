@@ -1,41 +1,71 @@
 import passport from "passport";
-import { Strategy as GitHubStrategy } from "passport-github2";
+import {
+  Strategy as GoogleStrategy,
+  type Profile as GoogleProfile,
+} from "passport-google-oauth20";
 import type { Express } from "express";
 import type { Env } from "./config.js";
 
+type GoogleDone = (error: Error | null, user?: Express.User | false) => void;
+
 export function configurePassport(env: Env) {
-  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
+  passport.serializeUser((user, done) => done(null, user));
+  passport.deserializeUser((obj: Express.User, done) => done(null, obj));
+
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
     // Allow server to run without OAuth configured (API will still require auth).
     return;
   }
 
   passport.use(
-    new GitHubStrategy(
+    new GoogleStrategy(
       {
-        clientID: env.GITHUB_CLIENT_ID,
-        clientSecret: env.GITHUB_CLIENT_SECRET,
-        callbackURL: env.GITHUB_CALLBACK_URL,
+        clientID: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        callbackURL: env.GOOGLE_CALLBACK_URL,
       },
-      (_accessToken, _refreshToken, profile, done) => {
+      (
+        _accessToken: string,
+        _refreshToken: string,
+        profile: GoogleProfile,
+        done: GoogleDone,
+      ) => {
         const user: Express.User = {
           id: profile.id,
-          provider: "github",
-          username: profile.username ?? undefined,
+          provider: "google",
           displayName: profile.displayName ?? undefined,
-          profileUrl: profile.profileUrl ?? undefined,
+          email: profile.emails?.[0]?.value,
+          picture: profile.photos?.[0]?.value,
         };
         done(null, user);
       },
     ),
   );
-
-  passport.serializeUser((user, done) => done(null, user));
-  passport.deserializeUser((obj: Express.User, done) => done(null, obj));
 }
 
 export function mountAuthRoutes(app: Express, env: Env) {
   app.get("/auth/me", (req, res) => {
     res.json({ user: req.user ?? null });
+  });
+
+  app.get("/auth/dev-login", (req, res, next) => {
+    if (env.NODE_ENV === "production") {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+
+    const devUser: Express.User = {
+      id: "dev-user",
+      provider: "google",
+      displayName: "Dev User",
+      email: "dev@example.com",
+      picture: undefined,
+    };
+
+    req.login(devUser, (err) => {
+      if (err) return next(err);
+      res.redirect(env.CLIENT_ORIGIN);
+    });
   });
 
   app.post("/auth/logout", (req, res, next) => {
@@ -47,20 +77,20 @@ export function mountAuthRoutes(app: Express, env: Env) {
     });
   });
 
-  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
-    app.get("/auth/github", (_req, res) => {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    app.get("/auth/google", (_req, res) => {
       res
         .status(503)
-        .json({ error: "OAuth not configured. Set GITHUB_CLIENT_ID/SECRET." });
+        .json({ error: "OAuth not configured. Set GOOGLE_CLIENT_ID/SECRET." });
     });
     return;
   }
 
-  app.get("/auth/github", passport.authenticate("github", { scope: ["read:user", "user:email"] }));
+  app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 
   app.get(
-    "/auth/github/callback",
-    passport.authenticate("github", {
+    "/auth/google/callback",
+    passport.authenticate("google", {
       failureRedirect: `${env.CLIENT_ORIGIN}/?error=oauth`,
     }),
     (_req, res) => res.redirect(env.CLIENT_ORIGIN),

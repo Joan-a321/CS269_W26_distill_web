@@ -1,42 +1,85 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.page {
+  width: 100%;
+  padding: 2rem 1rem;
 }
 
 .card {
-  padding: 2em;
+  max-width: 900px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #d6dae0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
 }
 
-.read-the-docs {
-  color: #888;
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+input,
+textarea,
+.btn {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #b8c0cc;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.35;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #2a5ecf;
+  border-radius: 8px;
+  background: #2a5ecf;
+  color: #fff;
+  text-decoration: none;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: #fff;
+  color: #2a5ecf;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.muted {
+  margin: 0;
+  color: #57606f;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
 }

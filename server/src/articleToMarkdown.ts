@@ -53,7 +53,6 @@ function htmlToMarkdown(html: string): string {
     "style",
     "noscript",
     "img",
-    "svg",
     "canvas",
     "video",
     "audio",

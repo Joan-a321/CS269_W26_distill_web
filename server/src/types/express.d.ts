@@ -5,10 +5,10 @@ declare global {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface User {
       id: string;
-      provider: "github";
-      username?: string;
+      provider: "google";
       displayName?: string;
-      profileUrl?: string;
+      email?: string;
+      picture?: string;
     }
   }
 }
