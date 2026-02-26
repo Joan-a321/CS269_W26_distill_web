@@ -144,6 +144,16 @@ ENV/
 env.bak/
 venv.bak/
 
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+.turbo/
+.vite/
+
 # Spyder project settings
 .spyderproject
 .spyproject
