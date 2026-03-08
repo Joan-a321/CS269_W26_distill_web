@@ -211,6 +211,9 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+# Server runtime data
+server/data/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/

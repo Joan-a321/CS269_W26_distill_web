@@ -1,37 +1,203 @@
 import { useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import {
   articleToMarkdown,
+  getBookmarks,
   getDevLoginUrl,
   getMe,
   getOAuthStartUrl,
+  getRecentConversions,
+  getSettings,
   logout,
+  type ReaderSettings,
+  saveBookmark,
+  saveRecentConversion,
   type AuthUser,
+  type SavedItem,
+  updateSettings,
 } from "./api";
 import "./App.css";
 
-function downloadMarkdown(content: string) {
-  const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = "news.md";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(objectUrl);
+type ArticleSection = {
+  id: string;
+  title: string;
+  paragraphs: string[];
+};
+
+type ArticleView = {
+  title: string;
+  sections: ArticleSection[];
+};
+
+type NavPage = "home" | "reader";
+
+const DEFAULT_SETTINGS: ReaderSettings = {
+  theme: "light",
+  fontFamily: "serif",
+  fontSize: 18,
+  lineHeight: 1.65,
+};
+
+const FALLBACK_ARTICLE: ArticleView = {
+  title: "Understanding Markdown: A Comprehensive Guide",
+  sections: [
+    {
+      id: "introduction-1",
+      title: "Introduction",
+      paragraphs: [
+        "Markdown is a lightweight markup language that you can use to add formatting elements to plaintext text documents...",
+      ],
+    },
+    {
+      id: "section-1-2",
+      title: "Section 1",
+      paragraphs: [
+        "Markdown is widely used in blogging, instant messaging, online forums, collaborative software, and documentation pages, and readme files...",
+      ],
+    },
+    {
+      id: "section-2-3",
+      title: "Section 2",
+      paragraphs: [
+        "One of the key features of Markdown is its ability to be converted to HTML and many other formats using a tool by the same name...",
+      ],
+    },
+    {
+      id: "conclusion-4",
+      title: "Conclusion",
+      paragraphs: [
+        "In conclusion, Markdown is an essential tool for anyone looking to format text quickly and efficiently...",
+      ],
+    },
+  ],
+};
+
+function slugify(value: string, index: number): string {
+  const normalized = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  return normalized ? `${normalized}-${index}` : `section-${index}`;
+}
+
+function parseMarkdown(markdown: string): ArticleView {
+  if (!markdown.trim()) {
+    return FALLBACK_ARTICLE;
+  }
+
+  const lines = markdown.split(/\r?\n/);
+  let title = "";
+  let sectionCount = 0;
+  let currentSection: ArticleSection | null = null;
+  const sections: ArticleSection[] = [];
+
+  const beginSection = (sectionTitle: string) => {
+    if (currentSection) {
+      sections.push(currentSection);
+    }
+
+    sectionCount += 1;
+    currentSection = {
+      id: slugify(sectionTitle, sectionCount),
+      title: sectionTitle,
+      paragraphs: [],
+    };
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+
+    if (!line || line === "---" || line.startsWith("Source:") || line.startsWith("As of ")) {
+      continue;
+    }
+
+    const documentTitleMatch = line.match(/^#\s+(.+)/);
+    if (documentTitleMatch && !title) {
+      title = documentTitleMatch[1].trim();
+      continue;
+    }
+
+    const sectionTitleMatch = line.match(/^##+\s+(.+)/);
+    if (sectionTitleMatch) {
+      beginSection(sectionTitleMatch[1].trim());
+      continue;
+    }
+
+    if (!currentSection) {
+      beginSection("Introduction");
+    }
+
+    if (!currentSection) {
+      continue;
+    }
+
+    currentSection!.paragraphs.push(line.replace(/^[-*]\s+/, ""));
+  }
+
+  if (currentSection) {
+    sections.push(currentSection);
+  }
+
+  if (!title) {
+    title = "Converted Article";
+  }
+
+  if (sections.length === 0) {
+    return {
+      title,
+      sections: [
+        {
+          id: "content-1",
+          title: "Content",
+          paragraphs: ["No readable content found for this URL."],
+        },
+      ],
+    };
+  }
+
+  return { title, sections };
+}
+
+function formatConvertedAt(isoDate: string): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return "Recently";
+  }
+
+  return parsed.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getHostLabel(value: string): string {
+  try {
+    return new URL(value).hostname.replace(/^www\./, "");
+  } catch {
+    return "Unknown source";
+  }
 }
 
 function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [activePage, setActivePage] = useState<NavPage>("home");
   const [url, setUrl] = useState("");
   const [markdown, setMarkdown] = useState("");
+  const [recentConversions, setRecentConversions] = useState<SavedItem[]>([]);
+  const [bookmarks, setBookmarks] = useState<SavedItem[]>([]);
+  const [settings, setSettings] = useState<ReaderSettings>(DEFAULT_SETTINGS);
   const [busy, setBusy] = useState(false);
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [readerSettingsOpen, setReaderSettingsOpen] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const oauthUrl = useMemo(() => getOAuthStartUrl(), []);
   const devLoginUrl = useMemo(() => getDevLoginUrl(), []);
+  const articleView = useMemo(() => parseMarkdown(markdown), [markdown]);
+  const isSignedOut = !loadingSession && !user;
 
   useEffect(() => {
     let mounted = true;
@@ -55,22 +221,70 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!user) {
+      setRecentConversions([]);
+      setBookmarks([]);
+      setSettings(DEFAULT_SETTINGS);
+      return;
+    }
+
+    let mounted = true;
+    Promise.all([getRecentConversions(), getBookmarks(), getSettings()])
+      .then(([recentResp, bookmarksResp, settingsResp]) => {
+        if (!mounted) return;
+        setRecentConversions(recentResp.items);
+        setBookmarks(bookmarksResp.items);
+        setSettings(settingsResp.settings);
+      })
+      .catch((err: unknown) => {
+        if (!mounted) return;
+        setError(err instanceof Error ? err.message : "Failed to load saved content");
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
+
+  async function convertUrl(nextUrl: string) {
+    const result = await articleToMarkdown(nextUrl);
+    setMarkdown(result.markdown);
+    const convertedTitle = parseMarkdown(result.markdown).title;
+    const saved = await saveRecentConversion({ title: convertedTitle, url: nextUrl });
+    setRecentConversions(saved.items);
+    setUrl(nextUrl);
+    setActivePage("reader");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (!url.trim()) {
+    const nextUrl = url.trim();
+    if (!nextUrl) {
       setError("Enter an article URL first.");
       return;
     }
 
     setBusy(true);
     try {
-      const result = await articleToMarkdown(url.trim());
-      setMarkdown(result.markdown);
+      await convertUrl(nextUrl);
     } catch (err) {
       setMarkdown("");
       setError(err instanceof Error ? err.message : "Conversion failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRevisit(targetUrl: string) {
+    setError(null);
+    setBusy(true);
+    try {
+      await convertUrl(targetUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not revisit this URL");
     } finally {
       setBusy(false);
     }
@@ -82,93 +296,360 @@ function App() {
       await logout();
       setUser(null);
       setMarkdown("");
+      setRecentConversions([]);
+      setBookmarks([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to logout");
     }
   }
 
-  if (loadingSession) {
-    return (
-      <main className="page">
-        <section className="card">
-          <h1>News to Markdown</h1>
-          <p>Checking session…</p>
-        </section>
-      </main>
-    );
+  async function handleBookmark() {
+    const nextUrl = url.trim();
+    if (!nextUrl || !markdown.trim()) {
+      setError("Convert an article before saving a bookmark.");
+      return;
+    }
+
+    setError(null);
+    try {
+      const saved = await saveBookmark({ title: articleView.title, url: nextUrl });
+      setBookmarks(saved.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save bookmark");
+    }
   }
 
-  if (!user) {
-    return (
-      <main className="page">
-        <section className="card">
-          <h1>News to Markdown</h1>
-          <p>Sign in to convert an article URL into clean Markdown.</p>
-          <a className="btn" href={oauthUrl}>
-            Sign in with Google
-          </a>
-          {import.meta.env.DEV ? (
-            <a className="btn secondary" href={devLoginUrl}>
-              Bypass login (dev)
-            </a>
-          ) : null}
-          {error ? <p className="error">{error}</p> : null}
-        </section>
-      </main>
-    );
+  async function handleShare() {
+    if (!markdown.trim()) return;
+
+    try {
+      await navigator.clipboard.writeText(markdown);
+    } catch {
+      setError("Could not copy markdown to clipboard.");
+    }
   }
 
-  const displayName = user.displayName ?? user.email ?? user.id;
+  async function handleSaveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSettingsBusy(true);
+    try {
+      const saved = await updateSettings(settings);
+      setSettings(saved.settings);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save settings");
+    } finally {
+      setSettingsBusy(false);
+    }
+  }
+
+  const readerStyle = useMemo(() => {
+    const fontFamilyMap: Record<ReaderSettings["fontFamily"], string> = {
+      serif: '"Iowan Old Style", "Palatino Linotype", Georgia, serif',
+      sans: '"Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif',
+      mono: '"IBM Plex Mono", "SFMono-Regular", Menlo, monospace',
+    };
+
+    return {
+      "--reader-font-family": fontFamilyMap[settings.fontFamily],
+      "--reader-font-size": `${settings.fontSize}px`,
+      "--reader-line-height": String(settings.lineHeight),
+    } as CSSProperties;
+  }, [settings]);
 
   return (
-    <main className="page">
-      <section className="card">
-        <div className="headerRow">
-          <h1>News to Markdown</h1>
-          <button type="button" className="btn secondary" onClick={handleLogout}>
-            Sign out
-          </button>
+    <div className={`readerApp ${settings.theme === "dark" ? "themeDark" : "themeLight"}`} style={readerStyle}>
+      <header className={`readerHeader ${!user ? "signedOutHeader" : ""}`}>
+        <div className="readerBrand">
+          <span>MarkdownReader</span>
         </div>
 
-        <p className="muted">Signed in as {displayName}</p>
+        {user ? (
+          <nav className="readerNav" aria-label="Primary">
+            <a
+              href="#"
+              className={activePage === "home" ? "activeNav" : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                setActivePage("home");
+              }}
+            >
+              Home
+            </a>
+            <button type="button" className="navSignOut" onClick={handleLogout}>
+              Sign out
+            </button>
+          </nav>
+        ) : null}
+      </header>
 
-        <form onSubmit={handleSubmit} className="form">
-          <label htmlFor="article-url">Article URL</label>
-          <input
-            id="article-url"
-            name="article-url"
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://example.com/news/story"
-            required
-          />
-          <button type="submit" className="btn" disabled={busy}>
-            {busy ? "Converting…" : "Convert to Markdown"}
-          </button>
-        </form>
+      {user && activePage === "reader" ? (
+        <section className="quickSettingsBar" aria-label="Quick settings">
+          <div className="quickSettingsTop">
+            <span>Reader settings</span>
+            <button
+              type="button"
+              className="quickSettingsToggle"
+              onClick={() => setReaderSettingsOpen((current) => !current)}
+              aria-expanded={readerSettingsOpen}
+              aria-label={readerSettingsOpen ? "Collapse settings panel" : "Expand settings panel"}
+            >
+              {readerSettingsOpen ? "▾" : "▸"}
+            </button>
+          </div>
 
-        {error ? <p className="error">{error}</p> : null}
+          {readerSettingsOpen ? (
+            <form className="quickSettingsForm" onSubmit={handleSaveSettings}>
+              <label>
+                Theme
+                <select
+                  value={settings.theme}
+                  onChange={(event) =>
+                    setSettings((current) => ({ ...current, theme: event.target.value as ReaderSettings["theme"] }))
+                  }
+                >
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
 
-        <label htmlFor="markdown-output">Markdown</label>
-        <textarea
-          id="markdown-output"
-          value={markdown}
-          onChange={(event) => setMarkdown(event.target.value)}
-          placeholder="Converted Markdown will appear here"
-          rows={18}
-        />
+              <label>
+                Font
+                <select
+                  value={settings.fontFamily}
+                  onChange={(event) =>
+                    setSettings((current) => ({
+                      ...current,
+                      fontFamily: event.target.value as ReaderSettings["fontFamily"],
+                    }))
+                  }
+                >
+                  <option value="serif">Serif</option>
+                  <option value="sans">Sans</option>
+                  <option value="mono">Mono</option>
+                </select>
+              </label>
 
-        <button
-          type="button"
-          className="btn"
-          disabled={!markdown}
-          onClick={() => downloadMarkdown(markdown)}
-        >
-          Download as news.md
-        </button>
-      </section>
-    </main>
+              <label>
+                Size ({settings.fontSize}px)
+                <input
+                  type="range"
+                  min={14}
+                  max={24}
+                  step={1}
+                  value={settings.fontSize}
+                  onChange={(event) =>
+                    setSettings((current) => ({ ...current, fontSize: Number(event.target.value) }))
+                  }
+                />
+              </label>
+
+              <label>
+                Line ({settings.lineHeight.toFixed(2)})
+                <input
+                  type="range"
+                  min={1.2}
+                  max={2.2}
+                  step={0.05}
+                  value={settings.lineHeight}
+                  onChange={(event) =>
+                    setSettings((current) => ({ ...current, lineHeight: Number(event.target.value) }))
+                  }
+                />
+              </label>
+
+              <button type="submit" className="actionBtn" disabled={settingsBusy}>
+                {settingsBusy ? "Saving..." : "Save"}
+              </button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
+
+      <div className="readerLayout">
+        <section className={`articlePanel ${isSignedOut ? "articlePanelAuth" : ""}`}>
+          {loadingSession ? (
+            <>
+              <h1>News to Markdown</h1>
+              <p className="muted">Checking session…</p>
+            </>
+          ) : isSignedOut ? (
+            <div className="signInBackdrop">
+              <div className="signInCard">
+                <p className="homeEyebrow">Welcome</p>
+                <h1>Sign in to your reader workspace</h1>
+                <p className="muted">Convert articles, revisit recent reads, and keep your bookmarks synced.</p>
+
+                <div className="signInCardActions">
+                  <a className="actionBtn signInPrimaryBtn" href={oauthUrl}>
+                    <span className="googleMark" aria-hidden="true">G</span>
+                    Sign in with Google
+                  </a>
+
+                  {import.meta.env.DEV ? (
+                    <a className="actionBtn secondary signInSecondaryBtn" href={devLoginUrl}>
+                      Bypass login (dev)
+                    </a>
+                  ) : null}
+                </div>
+
+                {error ? <p className="error">{error}</p> : null}
+              </div>
+            </div>
+          ) : activePage === "home" ? (
+            <>
+              <div className="homePageStack">
+                <section className="homeHero">
+                  <p className="homeEyebrow">Reader workspace</p>
+                  <h1 id="home-overview">What should we read next?</h1>
+                  <p className="muted">Drop a link below and turn it into clean markdown in one click.</p>
+                  <form onSubmit={handleSubmit} className="homeUrlForm">
+                    <input
+                      id="home-article-url"
+                      name="home-article-url"
+                      type="url"
+                      value={url}
+                      onChange={(event) => setUrl(event.target.value)}
+                      placeholder="Paste an article URL to start reading smarter"
+                      required
+                    />
+                    <button type="submit" className="actionBtn" disabled={busy}>
+                      {busy ? "Converting…" : "Convert & Open"}
+                    </button>
+                  </form>
+                </section>
+
+                <section className="recentSection">
+                  <div className="recentHeader">
+                    <h3>Recently converted</h3>
+                  </div>
+
+                  {recentConversions.length === 0 ? (
+                    <p className="muted">
+                      You have no recent conversions yet. Paste a URL above to create your first card.
+                    </p>
+                  ) : (
+                    <div className="recentGrid">
+                      {recentConversions.map((item) => (
+                        <article key={item.id} className="recentCard">
+                          <p className="recentMeta">
+                            {getHostLabel(item.url)} · {formatConvertedAt(item.createdAt)}
+                          </p>
+                          <h4>{item.title}</h4>
+                          <p className="recentUrl">{item.url}</p>
+                          <button
+                            type="button"
+                            className="actionBtn secondary"
+                            onClick={() => {
+                              void handleRevisit(item.url);
+                            }}
+                          >
+                            Revisit
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="favoritesSection">
+                  <div className="recentHeader">
+                    <h3>Bookmarks</h3>
+                  </div>
+
+                  {bookmarks.length === 0 ? (
+                    <p className="muted">
+                      No bookmarks yet. Convert an article and click Save Bookmark.
+                    </p>
+                  ) : (
+                    <div className="recentGrid">
+                      {bookmarks.map((item) => (
+                        <article key={item.id} className="recentCard">
+                          <p className="recentMeta">
+                            {getHostLabel(item.url)} · {formatConvertedAt(item.createdAt)}
+                          </p>
+                          <h4>{item.title}</h4>
+                          <p className="recentUrl">{item.url}</p>
+                          <button
+                            type="button"
+                            className="actionBtn secondary"
+                            onClick={() => {
+                              setUrl(item.url);
+                              setActivePage("reader");
+                            }}
+                          >
+                            Open Bookmark
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              {error ? <p className="error">{error}</p> : null}
+            </>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="urlForm">
+                <input
+                  id="article-url"
+                  name="article-url"
+                  type="url"
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  placeholder="Paste article URL and click Convert"
+                  required
+                />
+                <button type="submit" className="actionBtn" disabled={busy}>
+                  {busy ? "Converting…" : "Convert"}
+                </button>
+              </form>
+
+              <div className="articleTopRow">
+                <h1>{articleView.title}</h1>
+
+                <div className="articleActions">
+                  <button
+                    type="button"
+                    className="actionBtn"
+                    disabled={!markdown}
+                    onClick={() => {
+                      void handleBookmark();
+                    }}
+                  >
+                    Save Bookmark
+                  </button>
+                  <button
+                    type="button"
+                    className="actionBtn"
+                    disabled={!markdown}
+                    onClick={() => {
+                      void handleShare();
+                    }}
+                  >
+                    Share
+                  </button>
+                </div>
+              </div>
+
+              {error ? <p className="error">{error}</p> : null}
+
+              <article className="articleContent">
+                {articleView.sections.map((section) => (
+                  <section key={section.id} id={section.id} className="articleSection">
+                    <h3>{section.title}</h3>
+                    {section.paragraphs.map((paragraph, index) => (
+                      <p key={`${section.id}-${index}`}>{paragraph}</p>
+                    ))}
+                  </section>
+                ))}
+              </article>
+            </>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }
 

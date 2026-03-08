@@ -5,6 +5,7 @@ import {
 } from "passport-google-oauth20";
 import type { Express } from "express";
 import type { Env } from "./config.js";
+import { upsertUser } from "./db.js";
 
 type GoogleDone = (error: Error | null, user?: Express.User | false) => void;
 
@@ -37,7 +38,11 @@ export function configurePassport(env: Env) {
           email: profile.emails?.[0]?.value,
           picture: profile.photos?.[0]?.value,
         };
-        done(null, user);
+        upsertUser(user)
+          .then(() => done(null, user))
+          .catch((error: unknown) => {
+            done(error instanceof Error ? error : new Error("Failed to save user"));
+          });
       },
     ),
   );
@@ -64,7 +69,13 @@ export function mountAuthRoutes(app: Express, env: Env) {
 
     req.login(devUser, (err) => {
       if (err) return next(err);
-      res.redirect(env.CLIENT_ORIGIN);
+      upsertUser(devUser)
+        .then(() => {
+          res.redirect(env.CLIENT_ORIGIN);
+        })
+        .catch((error: unknown) => {
+          next(error instanceof Error ? error : new Error("Failed to save user"));
+        });
     });
   });
 
@@ -96,4 +107,3 @@ export function mountAuthRoutes(app: Express, env: Env) {
     (_req, res) => res.redirect(env.CLIENT_ORIGIN),
   );
 }
-

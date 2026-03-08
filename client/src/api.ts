@@ -6,6 +6,20 @@ export type AuthUser = {
   picture?: string;
 };
 
+export type SavedItem = {
+  id: string;
+  title: string;
+  url: string;
+  createdAt: string;
+};
+
+export type ReaderSettings = {
+  theme: "light" | "dark";
+  fontFamily: "serif" | "sans" | "mono";
+  fontSize: number;
+  lineHeight: number;
+};
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL?.trim() || "";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -54,5 +68,38 @@ export async function articleToMarkdown(url: string) {
   return request<{ markdown: string }>("/api/article-to-markdown", {
     method: "POST",
     body: JSON.stringify({ url }),
+  });
+}
+
+export async function getRecentConversions() {
+  return request<{ items: SavedItem[] }>("/api/recent-conversions", { method: "GET" });
+}
+
+export async function saveRecentConversion(payload: { title: string; url: string }) {
+  return request<{ items: SavedItem[] }>("/api/recent-conversions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getBookmarks() {
+  return request<{ items: SavedItem[] }>("/api/bookmarks", { method: "GET" });
+}
+
+export async function saveBookmark(payload: { title: string; url: string }) {
+  return request<{ items: SavedItem[] }>("/api/bookmarks", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getSettings() {
+  return request<{ settings: ReaderSettings }>("/api/settings", { method: "GET" });
+}
+
+export async function updateSettings(settings: ReaderSettings) {
+  return request<{ settings: ReaderSettings }>("/api/settings", {
+    method: "PUT",
+    body: JSON.stringify(settings),
   });
 }
