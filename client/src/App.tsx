@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import {
   articleToMarkdown,
@@ -180,6 +180,95 @@ function getHostLabel(value: string): string {
   }
 }
 
+function getBionicSplitIndex(word: string): number {
+  const clean = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+  const len = clean.length;
+
+  if (len <= 3) return 1;
+  if (len <= 5) return 2;
+  if (len <= 8) return 3;
+  if (len <= 12) return 4;
+  return 5;
+}
+
+type BionicNode = string | React.ReactElement;
+
+function makeBionicReading(text: string): BionicNode[] {
+  const words = text.split(/(\s+)/);
+  return words.map((word, index) => {
+    // Keep whitespace as-is
+    if (/^\s+$/.test(word)) {
+      return word;
+    }
+
+    // Extract leading and trailing non-alphanumeric characters
+    const leadingMatch = word.match(/^[^A-Za-z0-9]*/);
+    const trailingMatch = word.match(/[^A-Za-z0-9]*$/);
+    const leading = leadingMatch?.[0] ?? "";
+    const trailing = trailingMatch?.[0] ?? "";
+    const clean = word.slice(leading.length, word.length - trailing.length);
+
+    if (!clean) return word;
+
+    const splitIndex = getBionicSplitIndex(word);
+    const boldPart = clean.slice(0, splitIndex);
+    const normalPart = clean.slice(splitIndex);
+
+    return (
+      <span key={index}>
+        {leading}
+        <strong>{boldPart}</strong>
+        {normalPart}
+        {trailing}
+      </span>
+    );
+  });
+}
+
+function cleanMarkdown(md: string): string {
+  let cleaned = md;
+
+  // remove markdown images: ![alt](url)
+  cleaned = cleaned.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+
+  // remove empty links/images like [](url)
+  cleaned = cleaned.replace(/\[\]\([^)]*\)/g, "");
+
+  // remove markdown links but keep visible text: [text](url) -> text
+  cleaned = cleaned.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+
+  // remove wikipedia-style escaped citations: [\[5\]], [\[12\]]
+  cleaned = cleaned.replace(/\[\\?\[\d+\\?\]\]/g, "");
+
+  // remove normal citation markers: [5], [12]
+  cleaned = cleaned.replace(/\[\d+\]/g, "");
+
+  // remove leftover cite anchors / inline cite fragments
+  cleaned = cleaned.replace(/\(#cite_note[^)]*\)/g, "");
+  cleaned = cleaned.replace(/#cite_note-[^\s)]+/g, "");
+
+  // remove stray escaped parentheses/backslashes from wikipedia markdown
+  cleaned = cleaned.replace(/\\([()[\]])/g, "$1");
+
+  // remove duplicated quoted wiki titles at line end, e.g.
+  // George Jones "George Jones (publisher)")
+  cleaned = cleaned.replace(/\s+"[^"]+"\)\.?/g, "");
+
+  // remove underscores used as markdown emphasis artifacts
+  cleaned = cleaned.replace(/_/g, "");
+
+  // remove empty parentheses left behind
+  cleaned = cleaned.replace(/\(\s*\)/g, "");
+
+  // collapse extra spaces before punctuation
+  cleaned = cleaned.replace(/\s+([.,;:!?])/g, "$1");
+
+  // collapse too many blank lines
+  cleaned = cleaned.replace(/\n{3,}/g, "\n\n");
+
+  return cleaned.trim();
+}
+
 function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -193,11 +282,48 @@ function App() {
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [readerSettingsOpen, setReaderSettingsOpen] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [focusModeEnabled, setFocusModeEnabled] = useState(false);
+  const [bionicModeEnabled, setBionicModeEnabled] = useState(false);
+  const [currentFocusParagraph, setCurrentFocusParagraph] = useState<string | null>(null);
+  const paragraphRefs = useRef<Map<string, HTMLElement>>(new Map());
 
   const oauthUrl = useMemo(() => getOAuthStartUrl(), []);
   const devLoginUrl = useMemo(() => getDevLoginUrl(), []);
   const articleView = useMemo(() => parseMarkdown(markdown), [markdown]);
   const isSignedOut = !loadingSession && !user;
+
+  // Generate flat list of all paragraphs for focus mode
+  const allParagraphs = useMemo(() => {
+    const paragraphs: Array<{ id: string; sectionId: string; index: number }> = [];
+    articleView.sections.forEach((section) => {
+      section.paragraphs.forEach((_, index) => {
+        paragraphs.push({
+          id: `${section.id}-para-${index}`,
+          sectionId: section.id,
+          index: paragraphs.length,
+        });
+      });
+    });
+    return paragraphs;
+  }, [articleView]);
+
+  // Get current focus index and nearby indices
+  const currentFocusIndex = useMemo(() => {
+    return allParagraphs.findIndex((p) => p.id === currentFocusParagraph);
+  }, [currentFocusParagraph, allParagraphs]);
+
+  const nearbyIndices = useMemo(() => {
+    if (currentFocusIndex === -1) return new Set();
+    const indices = new Set<number>();
+    // Previous paragraph and +2 paragraph are "nearby" (light gray)
+    if (currentFocusIndex - 1 >= 0) {
+      indices.add(currentFocusIndex - 1);
+    }
+    if (currentFocusIndex + 2 < allParagraphs.length) {
+      indices.add(currentFocusIndex + 2);
+    }
+    return indices;
+  }, [currentFocusIndex, allParagraphs]);
 
   useEffect(() => {
     let mounted = true;
@@ -247,11 +373,82 @@ function App() {
     };
   }, [user]);
 
+  // Rebuild refs whenever article content changes
+  useEffect(() => {
+    paragraphRefs.current.clear();
+    setCurrentFocusParagraph(null);
+  }, [articleView]);
+
+  // Setup Focus Mode with viewport center detection
+useEffect(() => {
+  if (!focusModeEnabled || activePage !== "reader") {
+    setCurrentFocusParagraph(null);
+    return;
+  }
+
+  const getClosestToViewportCenter = () => {
+    const elements = Array.from(paragraphRefs.current.values());
+    if (elements.length === 0) return null;
+
+    const viewportCenter = window.innerHeight * 0.42;
+    let bestEl: HTMLElement | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+
+    for (const el of elements) {
+      const rect = el.getBoundingClientRect();
+
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        continue;
+      }
+
+      const elementCenter = rect.top + rect.height / 2;
+      const distance = Math.abs(elementCenter - viewportCenter);
+
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestEl = el;
+      }
+    }
+
+    return bestEl;
+  };
+
+  const updateFocus = () => {
+    const closest = getClosestToViewportCenter();
+    if (!closest) return;
+
+    setCurrentFocusParagraph((prev) => (prev === closest.id ? prev : closest.id));
+  };
+
+  requestAnimationFrame(updateFocus);
+
+  let ticking = false;
+  const handleScroll = () => {
+    if (ticking) return;
+    ticking = true;
+
+    requestAnimationFrame(() => {
+      updateFocus();
+      ticking = false;
+    });
+  };
+
+  window.addEventListener("scroll", handleScroll, { passive: true });
+
+  return () => {
+    window.removeEventListener("scroll", handleScroll);
+  };
+}, [focusModeEnabled, activePage, articleView]);
+
   async function convertUrl(nextUrl: string) {
     const result = await articleToMarkdown(nextUrl);
-    setMarkdown(result.markdown);
-    const convertedTitle = parseMarkdown(result.markdown).title;
+    const cleanedMarkdown = cleanMarkdown(result.markdown);
+
+    setMarkdown(cleanedMarkdown);
+
+    const convertedTitle = parseMarkdown(cleanedMarkdown).title;
     const saved = await saveRecentConversion({ title: convertedTitle, url: nextUrl });
+
     setRecentConversions(saved.items);
     setUrl(nextUrl);
     setActivePage("reader");
@@ -458,6 +655,24 @@ function App() {
                 />
               </label>
 
+              <label className="focusModeLabel">
+                <input
+                  type="checkbox"
+                  checked={focusModeEnabled}
+                  onChange={(event) => setFocusModeEnabled(event.target.checked)}
+                />
+                Focus Mode
+              </label>
+
+              <label className="focusModeLabel">
+                <input
+                  type="checkbox"
+                  checked={bionicModeEnabled}
+                  onChange={(event) => setBionicModeEnabled(event.target.checked)}
+                />
+                Bionic Style
+              </label>
+
               <button type="submit" className="actionBtn" disabled={settingsBusy}>
                 {settingsBusy ? "Saving..." : "Save"}
               </button>
@@ -635,13 +850,42 @@ function App() {
 
               {error ? <p className="error">{error}</p> : null}
 
-              <article className="articleContent">
+              <article className={`articleContent ${focusModeEnabled ? "focusMode" : ""}`}>
                 {articleView.sections.map((section) => (
                   <section key={section.id} id={section.id} className="articleSection">
                     <h3>{section.title}</h3>
-                    {section.paragraphs.map((paragraph, index) => (
-                      <p key={`${section.id}-${index}`}>{paragraph}</p>
-                    ))}
+                    {section.paragraphs.map((paragraph, index) => {
+                      const paragraphId = `${section.id}-para-${index}`;
+                      const globalIndex = allParagraphs.findIndex((p) => p.id === paragraphId);
+                      // Current paragraph and next paragraph are both "focused" (black)
+                      const isFocused = globalIndex === currentFocusIndex || globalIndex === currentFocusIndex + 1;
+                      const isNearby = nearbyIndices.has(globalIndex) && !isFocused;
+
+                      const content = bionicModeEnabled ? makeBionicReading(paragraph) : paragraph;
+
+                      return (
+                        <p
+                          key={paragraphId}
+                          id={paragraphId}
+                          className={[
+                            "articleParagraph",
+                            focusModeEnabled && isFocused ? "focused" : "",
+                            focusModeEnabled && isNearby ? "nearby" : "",
+                            focusModeEnabled && !isFocused && !isNearby ? "unfocused" : "",
+                            bionicModeEnabled ? "bionicReading" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                          ref={(el) => {
+                            if (el) {
+                              paragraphRefs.current.set(paragraphId, el);
+                            }
+                          }}
+                        >
+                          {content}
+                        </p>
+                      );
+                    })}
                   </section>
                 ))}
               </article>

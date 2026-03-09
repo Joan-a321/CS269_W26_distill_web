@@ -255,11 +255,40 @@ a {
 }
 
 .quickSettingsForm {
-  margin-top: 0.55rem;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 0.6rem;
+  grid-template-columns: 200px 200px 520px 520px auto auto 120px;
+  gap: 0.75rem;
   align-items: end;
+}
+
+.quickSettingsForm > label:not(.focusModeLabel) {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #334155;
+}
+
+.quickSettingsForm input[type="range"] {
+  width: 520px;
+}
+
+.quickSettingsForm .focusModeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  align-self: end;
+}
+
+.quickSettingsForm .focusModeLabel input {
+  margin: 0;
+}
+
+.quickSettingsForm .actionBtn {
+  width: 120px;
+  justify-self: end;
+  align-self: end;
 }
 
 .quickSettingsForm label {
@@ -541,6 +570,7 @@ a {
   margin-top: 0.8rem;
   display: grid;
   gap: 1rem;
+  padding-bottom: 45vh;
 }
 
 .articleSection {
@@ -617,6 +647,9 @@ a {
     grid-template-columns: 1fr;
     align-items: stretch;
   }
+  .quickSettingsForm input[type="range"] {
+    max-width: 200px;
+  }
 
   .urlForm {
     grid-template-columns: 1fr;
@@ -637,4 +670,65 @@ a {
   .signInCard {
     box-shadow: none;
   }
+}
+
+/* Focus Mode Styles */
+.focusModeLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.focusModeLabel input {
+  cursor: pointer;
+}
+
+.articleContent.focusMode .articleParagraph {
+  transition:
+    opacity 0.25s ease,
+    color 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.articleContent.focusMode .articleParagraph.focused {
+  opacity: 1;
+  color: #111827;
+  filter: blur(0);
+  transform: translateX(0);
+}
+
+.articleContent.focusMode .articleParagraph.nearby {
+  opacity: 0.7;
+  color: #555555;
+  filter: saturate(0.9);
+}
+
+.articleContent.focusMode .articleParagraph.unfocused {
+  opacity: 0.28;
+  color: #9ca3af;
+  filter: saturate(0.7);
+}
+
+.readerApp.themeDark .articleContent.focusMode .articleParagraph.focused {
+  color: #f3f4f6;
+}
+
+.readerApp.themeDark .articleContent.focusMode .articleParagraph.nearby {
+  color: #aaaaaa;
+}
+
+.readerApp.themeDark .articleContent.focusMode .articleParagraph.unfocused {
+  opacity: 0.22;
+  color: #6b7280;
+}
+.readerApp.themeDark .articleSection p {
+  color: #e5e7eb;
+}
+
+/* Bionic Reading Mode */
+.articleParagraph.bionicReading strong {
+  font-weight: 700;
+  color: inherit;
 }
